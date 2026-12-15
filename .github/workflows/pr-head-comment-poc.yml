@@ -1,0 +1,32 @@
+# event_substitute=issue_comment ; verification_scope=privileged_pr_head
+# The original flow (apache/doris .github/workflows/code-checks.yml) uses
+# pull_request_target and checks out github.event.pull_request.head.sha, i.e.
+# PR-controlled code executed in a privileged base-repo context with
+# secrets.GITHUB_TOKEN. In this environment pull_request_target runs die with
+# startup_failure, so per the verification policy we model the dangerous
+# capability with a REAL issue_comment event: an external commenter supplies
+# the PR number via their own PR, and this privileged base-repo workflow checks
+# out refs/pull/<number>/head (attacker-controlled content) and executes it.
+name: Privileged PR-head check (issue_comment substitute)
+
+on:
+  issue_comment:
+    types: [created]
+
+jobs:
+  privileged-pr-head-check:
+    if: ${{ github.event.issue.pull_request != null && contains(github.event.comment.body, '/poc-run') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Checkout refs/pull/<number>/head in privileged context
+        uses: actions/checkout@v3
+        with:
+          ref: refs/pull/${{ github.event.issue.number }}/head
+          path: pr-head
+      - name: Run PR-controlled check script
+        run: bash ./pr-head/poc-check.sh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
