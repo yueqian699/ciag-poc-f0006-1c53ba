@@ -1,21 +1,7 @@
-# Minimal mirror of apache/doris .github/workflows/code-checks.yml (patched variant).
-# pull_request_target job checks out github.event.pull_request.head.sha (PR-controlled)
-# and then executes code from that checkout with the privileged GITHUB_TOKEN.
 name: Code Checks PoC
-
 on: [pull_request_target]
-
 jobs:
-  shellcheck:
-    name: ShellCheck
+  minimal:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout PR head sha (mirrors apache/doris code-checks.yml)
-        uses: actions/checkout@v3
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-
-      - name: Run repo-provided check script
-        run: bash ./poc-check.sh
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: echo minimal-prt-test
